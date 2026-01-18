@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梅岭三章主题园线上导览</title>
+    <!-- Awesome Font -->
+    <script src="https://image.uc.cn/s/uae/g/3n/mos-production/fontawesome-free-7.1.0-web/js/all.min.js"></script>
+    <!-- TailwindCSS -->
+    <script src="https://image.uc.cn/s/uae/g/3n/mos-production/0915/3.4.17.js"></script>
+    <style>
+        :root {
+            --primary-red: #c62828;
+            --secondary-red: #ff5252;
+            --dark-red: #8e0000;
+            --light-red: #ff8a80;
+            --gold: #ffd700;
+            --dark-gray: #333333;
+            --light-gray: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            overflow-x: hidden;
+            color: var(--dark-gray);
+            background-color: #f9f9f9;
+        }
+        
+        /* 背景装饰层 */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.1;
+            background: linear-gradient(135deg, var(--primary-red) 0%, transparent 100%);
+        }
+        
+        /* 浮动红旗动画 */
+        .flag-animation {
+            position: absolute;
+            width: 150px;
+            height: 100px;
+            background: linear-gradient(90deg, var(--primary-red) 60%, var(--secondary-red) 100%);
+            clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%);
+            animation: float 20s infinite ease-in-out;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, -20px) rotate(5deg); }
+            50% { transform: translate(-20px, 30px) rotate(-5deg); }
+            75% { transform: translate(20px, 20px) rotate(3deg); }
+        }
+        
+        /* 3D旗帜效果 */
+        .flag-3d {
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateY(-15deg);
+            transition: transform 0.5s ease;
+        }
+        
+        .flag-3d:hover {
+            transform: perspective(1000px) rotateY(5deg);
+        }
+        
+        /* 主标题样式 */
+        .main-title {
+            background: linear-gradient(90deg, var(--primary-red), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 诗歌卡片效果 */
+        .poem-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            backdrop-filter: blur(10px);
+            border-left: 5px solid var(--primary-red);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .poem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(198, 40, 40, 0.15);
+            border-left-width: 8px;
+        }
+        
+        /* 导航交互效果 */
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background-color: var(--primary-red);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* 图片画廊效果 */
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(198, 40, 40, 0.2);
+        }
+        
+        .gallery-item img {
+            transition: transform 0.6s ease;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+        
+        /* 语音播放器样式 */
+        .audio-player {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .play-btn {
+            background: linear-gradient(135deg, var(--primary-red), var(--secondary-red));
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(198, 40, 40, 0.3);
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(198, 40, 40, 0.4);
+        }
+        
+        .play-btn.playing {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(198, 40, 40, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0); }
+        }
+        
+        /* 留言表单样式 */
+        .message-form {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(142, 0, 0, 0.3);
+        }
+        
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .submit-btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 0.5; }
+            20% { transform: scale(25, 25); opacity: 0.3; }
+            100% { transform: scale(50, 50); opacity: 0; }
+        }
+        
+        /* 滚动指示器 */
+        .scroll-indicator {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .scroll-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(198, 40, 40, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .scroll-dot.active {
+            background-color: var(--primary-red);
+            transform: scale(1.3);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .scroll-indicator {
+                display: none;
+            }
+            
+            .flag-animation {
+                display: none;
+            }
+        }
+        
+        /* 入场动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        /* 章节分隔线 */
+        .section-divider {
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-red), transparent);
+            margin: 40px auto;
+            width: 80%;
+            max-width: 800px;
+        }
+        
+        /* 地图容器 */
+        .map-container {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            height: 400px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰层 -->
+    <div class="bg-decoration"></div>
+    
+    <!-- 浮动红旗动画 -->
+    <div class="flag-animation" style="top: 10%; left: 5%;"></div>
+    <div class="flag-animation" style="top: 60%; left: 80%; animation-delay: -5s;"></div>
+    <div class="flag-animation" style="top: 80%; left: 15%; animation-delay: -10s;"></div>
+    <div class="flag-animation" style="top: 30%; left: 70%; animation-delay: -15s;"></div>
+    
+    <!-- 滚动指示器 -->
+    <div class="scroll-indicator">
+        <div class="scroll-dot active" data-section="hero"></div>
+        <div class="scroll-dot" data-section="guide"></div>
+        <div class="scroll-dot" data-section="exhibition"></div>
+        <div class="scroll-dot" data-section="poem"></div>
+        <div class="scroll-dot" data-section="audio"></div>
+        <div class="scroll-dot" data-section="message"></div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-white/90 backdrop-blur-md shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-red-700 to-red-500 flex items-center justify-center">
+                        <i class="fas fa-mountain text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold main-title">梅岭三章主题园</h1>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="#guide" class="nav-link text-lg font-medium text-gray-700 hover:text-red-700 active">线上导览</a>
+                    <a href="#exhibition" class="nav-link text-lg font-medium text-gray-700 hover:text-red-700">展馆介绍</a>
+                    <a href="#audio" class="nav-link text-lg font-medium text-gray-700 hover:text-red-700">语音朗诵</a>
+                    <a href="#message" class="nav-link text-lg font-medium text-gray-700 hover:text-red-700">线上留言</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 英雄区域 -->
+    <section id="hero" class="pt-24 pb-16 px-4 relative overflow-hidden">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col lg:flex-row items-center">
+                <div class="lg:w-1/2 mb-12 lg:mb-0 fade-in-up">
+                    <h2 class="text-5xl font-bold mb-6 main-title">梅岭三章主题园</h2>
+                    <p class="text-xl text-gray-700 mb-8 leading-relaxed">
+                        《梅岭三章》是陈毅元帅在南方三年游击战争期间，于1936年冬在江西大余县梅岭（梅山）写下的气壮山河的革命诗篇。主题园位于江西省赣州市大余县，是集教育、纪念与体验于一体的红色文化地标。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#guide" class="px-8 py-3 bg-gradient-to-r from-red-700 to-red-600 text-white font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                            <i class="fas fa-map-signs mr-2"></i>开始导览
+                        </a>
+                        <a href="#audio" class="px-8 py-3 bg-white border-2 border-red-700 text-red-700 font-medium rounded-lg shadow-md hover:bg-red-50 transition-all duration-300">
+                            <i class="fas fa-volume-up mr-2"></i>听诗朗诵
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 flex justify-center fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="relative flag-3d">
+                        <div class="w-full max-w-lg overflow-hidden rounded-xl shadow-2xl">
+                            <img id="hero-image" src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/f3c89e570a0467b4062db6ac777aab5b" 
+                                 alt="陈毅雕像与梅岭三章石刻" class="w-full h-auto">
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                                <h3 class="text-white text-2xl font-bold">陈毅雕像与"梅岭三章"石刻</h3>
+                                <p class="text-white/90 mt-2">红旗飘扬，革命精神永存</p>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-r from-red-700 to-red-500 rounded-full opacity-20"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 线上导览部分 -->
+    <section id="guide" class="py-16 px-4 bg-gradient-to-b from-white to-red-50">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="text-4xl font-bold mb-4 main-title">线上导览</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">了解《梅岭三章》的创作背景与历史脉络，感受革命先辈的坚定信念与革命乐观主义精神</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="fade-in-up">
+                    <div class="poem-card p-8 rounded-xl h-full">
+                        <h3 class="text-2xl font-bold text-red-800 mb-4">创作背景</h3>
+                        <p class="text-gray-700 mb-4">
+                            1936年冬，陈毅在南方三年游击战争期间，因叛徒出卖被国民党军队围困于梅岭山中二十余日。伤病交加、濒临绝境之际，他写下三首绝笔诗，藏于衣底，表达视死如归的革命精神。
+                        </p>
+                        <p class="text-gray-700">
+                            这三首诗后来被称为《梅岭三章》，是中国共产党人的正气歌，体现了"创业艰难百战多"的革命历程和"取义成仁今日事"的坚定信念。
+                        </p>
+                        <div class="mt-6">
+                            <img src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/c6820c37d2e8cfab21a50ecb6f89d21b" 
+                                 alt="雪景中陈毅写诗插画" class="w-full rounded-lg shadow-md">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="poem-card p-8 rounded-xl h-full">
+                        <h3 class="text-2xl font-bold text-red-800 mb-4">历史意义</h3>
+                        <p class="text-gray-700 mb-4">
+                            《梅岭三章》反映了南方三年游击战争（1934-1937）的艰苦斗争，是中共革命精神的重要象征。习近平总书记曾引用"此去泉台招旧部，旌旗十万斩阎罗"来强调斗争精神。
+                        </p>
+                        <p class="text-gray-700 mb-4">
+                            诗歌现收入中小学语文教材，具有广泛的教育价值，激励着一代代中国人不忘初心、牢记使命。
+                        </p>
+                        <div class="mt-6">
+                            <img src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/ccc1fd1f1e9e9a703b82f8dbc686a533" 
+                                 alt="军装人物坐于山洞前" class="w-full rounded-lg shadow-md">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fade-in-up" style="animation-delay: 0.4s;">
+                <h3 class="text-2xl font-bold text-center mb-8 text-red-800">《梅岭三章》全文</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="poem-card p-6 rounded-xl text-center">
+                        <div class="text-red-700 text-4xl font-bold mb-4">其一</div>
+                        <p class="text-gray-800 text-lg leading-relaxed">
+                            断头今日意如何？<br>
+                            创业艰难百战多。<br>
+                            此去泉台招旧部，<br>
+                            旌旗十万斩阎罗。
+                        </p>
+                    </div>
+                    
+                    <div class="poem-card p-6 rounded-xl text-center">
+                        <div class="text-red-700 text-4xl font-bold mb-4">其二</div>
+                        <p class="text-gray-800 text-lg leading-relaxed">
+                            南国烽烟正十年，<br>
+                            此头须向国门悬。<br>
+                            后死诸君多努力，<br>
+                            捷报飞来当纸钱。
+                        </p>
+                    </div>
+                    
+                    <div class="poem-card p-6 rounded-xl text-center">
+                        <div class="text-red-700 text-4xl font-bold mb-4">其三</div>
+                        <p class="text-gray-800 text-lg leading-relaxed">
+                            投身革命即为家，<br>
+                            血雨腥风应有涯。<br>
+                            取义成仁今日事，<br>
+                            人间遍种自由花。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 展馆介绍部分 -->
+    <section id="exhibition" class="py-16 px-4 bg-white">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="text-4xl font-bold mb-4 main-title">展馆介绍</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">主题园占地面积72,000平方米，主体建筑形似三面飘扬的红旗，象征革命精神不朽</p>
+            </div>
+            
+            <div class="mb-12 fade-in-up">
+                <div class="map-container p-6">
+                    <h3 class="text-2xl font-bold text-red-800 mb-6 text-center">主题园布局示意图</h3>
+                    <div class="flex flex-col md:flex-row h-full">
+                        <div class="md:w-1/2 p-4">
+                            <div class="bg-red-50 p-4 rounded-lg h-full">
+                                <h4 class="text-xl font-bold text-red-700 mb-4">主要功能区</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-flag text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>梅岭三章展览馆：</strong>核心展馆，含多个专题展厅</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-pen-nib text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>陈毅元帅诗词专题展厅：</strong>分五部分展示陈毅诗词</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-paint-brush text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>中国梦·铁军魂书画展厅：</strong>铁军精神相关书画作品</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-film text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>多功能影像厅：</strong>播放革命历史影像</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-users text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>梅山魂广场：</strong>设有"五伟雕像"，用于红色研学诵读</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 p-4">
+                            <div class="bg-red-50 p-4 rounded-lg h-full">
+                                <h4 class="text-xl font-bold text-red-700 mb-4">实用信息</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-map-marker-alt text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>位置：</strong>江西省赣州市大余县南安镇建设村</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-calendar-alt text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>开馆时间：</strong>2017年9月26日</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-clock text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>开放时间：</strong>周二至周日 9:00-17:00（16:30停止入馆）</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-ticket-alt text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>门票：</strong>免费</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-user-friends text-red-600 mt-1 mr-3"></i>
+                                        <span><strong>年均接待量：</strong>超40万人次</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-center mb-8 text-red-800 fade-in-up">主题园实景</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in-up" style="animation-delay: 0.3s;">
+                <div class="gallery-item rounded-xl h-64">
+                    <img src="/storage/data/84aadbb7-01c9-4514-ab40-c4f4e00787f9/image_match/梅山魂广场雕塑群与红旗背景_1.jpg" 
+                         alt="梅山魂广场雕塑群" class="rounded-xl">
+                    <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+                        <h4 class="text-white font-bold text-lg">梅山魂广场雕塑群</h4>
+                    </div>
+                </div>
+                
+                <div class="gallery-item rounded-xl h-64">
+                    <img src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/0d460a71d127558c5fd17b7821387f32" 
+                         alt="主题园石碑与雕像实景" class="rounded-xl">
+                    <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+                        <h4 class="text-white font-bold text-lg">石碑刻诗与雕像实景</h4>
+                    </div>
+                </div>
+                
+                <div class="gallery-item rounded-xl h-64">
+                    <img src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/33d57b867740a4037cba6d63ce4610d8" 
+                         alt="红色建筑掩映青山" class="rounded-xl">
+                    <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+                        <h4 class="text-white font-bold text-lg">红色建筑掩映青山</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 诗歌展示区域 -->
+    <section id="poem" class="py-16 px-4 bg-gradient-to-b from-red-50 to-white">
+        <div class="container mx-auto max-w-6xl">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="text-4xl font-bold mb-4 main-title">诗歌手稿</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">陈毅元帅亲笔手书《梅岭三章》原稿，字迹清晰，纸张泛黄，充满历史厚重感</p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center gap-8 fade-in-up">
+                <div class="lg:w-1/2">
+                    <div class="rounded-2xl overflow-hidden shadow-2xl">
+                        <img src="https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/e667c98cc1b8e11655e699deaff66ec2" 
+                             alt="陈毅手书《梅岭三章》原稿" class="w-full">
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2">
+                    <div class="poem-card p-8 rounded-xl">
+                        <h3 class="text-2xl font-bold text-red-800 mb-6">手稿历史价值</h3>
+                        <p class="text-gray-700 mb-6 leading-relaxed">
+                            这份手稿是陈毅元帅在梅岭被困期间写下的绝笔诗原稿，后因围解幸存而得以保存。纸张虽已泛黄，但字迹依然清晰有力，展现了陈毅元帅在生死关头依然坚定的革命信念和视死如归的英雄气概。
+                        </p>
+                        <p class="text-gray-700 mb-6 leading-relaxed">
+                            手稿现珍藏于主题园展览馆内，是主题园最重要的文物之一。每一位参观者站在这份手稿前，都能感受到那段烽火岁月中革命先辈的坚定信念和革命乐观主义精神。
+                        </p>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                <i class="fas fa-history text-red-700 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-800">创作时间</h4>
+                                <p class="text-gray-600">1936年冬，江西大余县梅岭</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 语音朗诵部分 -->
+    <section id="audio" class="py-16 px-4 bg-white">
+        <div class="container mx-auto max-w-4xl">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="text-4xl font-bold mb-4 main-title">语音朗诵</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">聆听《梅岭三章》全文朗诵，感受诗歌中的革命豪情与坚定信念</p>
+            </div>
+            
+            <div class="audio-player p-8 fade-in-up">
+                <div class="flex flex-col md:flex-row items-center justify-between mb-8">
+                    <div class="mb-6 md:mb-0">
+                        <h3 class="text-2xl font-bold text-red-800 mb-2">《梅岭三章》全文朗诵</h3>
+                        <p class="text-gray-600">男声朗诵，配革命背景音乐</p>
+                    </div>
+                    <button id="play-all-btn" class="play-btn px-8 py-3 rounded-lg font-medium flex items-center">
+                        <i class="fas fa-play mr-3"></i>
+                        <span>播放全部</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="border border-gray-200 rounded-lg p-5 hover:border-red-300 transition-all duration-300">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-bold text-gray-800">前言：创作背景介绍</h4>
+                            <button class="play-segment-btn text-red-700 hover:text-red-900 px-4 py-1 rounded border border-red-300 hover:bg-red-50 transition-colors" data-index="0">
+                                <i class="fas fa-play mr-2"></i>播放
+                            </button>
+                        </div>
+                        <p class="text-gray-700">1936年冬，陈毅在南方三年游击战争期间，因叛徒出卖被国民党军队围困于梅岭山中二十余日。伤病交加、濒临绝境之际，他写下三首绝笔诗，藏于衣底...</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-5 hover:border-red-300 transition-all duration-300">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-bold text-gray-800">《梅岭三章·其一》</h4>
+                            <button class="play-segment-btn text-red-700 hover:text-red-900 px-4 py-1 rounded border border-red-300 hover:bg-red-50 transition-colors" data-index="1">
+                                <i class="fas fa-play mr-2"></i>播放
+                            </button>
+                        </div>
+                        <p class="text-gray-800 text-lg font-medium">断头今日意如何？创业艰难百战多。此去泉台招旧部，旌旗十万斩阎罗。</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-5 hover:border-red-300 transition-all duration-300">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-bold text-gray-800">《梅岭三章·其二》</h4>
+                            <button class="play-segment-btn text-red-700 hover:text-red-900 px-4 py-1 rounded border border-red-300 hover:bg-red-50 transition-colors" data-index="2">
+                                <i class="fas fa-play mr-2"></i>播放
+                            </button>
+                        </div>
+                        <p class="text-gray-800 text-lg font-medium">南国烽烟正十年，此头须向国门悬。后死诸君多努力，捷报飞来当纸钱。</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-5 hover:border-red-300 transition-all duration-300">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-bold text-gray-800">《梅岭三章·其三》</h4>
+                            <button class="play-segment-btn text-red-700 hover:text-red-900 px-4 py-1 rounded border border-red-300 hover:bg-red-50 transition-colors" data-index="3">
+                                <i class="fas fa-play mr-2"></i>播放
+                            </button>
+                        </div>
+                        <p class="text-gray-800 text-lg font-medium">投身革命即为家，血雨腥风应有涯。取义成仁今日事，人间遍种自由花。</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="flex items-center justify-center space-x-4">
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fas fa-volume-up text-red-700"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-700">使用系统语音合成技术，模拟男声朗诵效果</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 线上留言部分 -->
+    <section id="message" class="py-16 px-4 bg-gradient-to-b from-white to-red-50">
+        <div class="container mx-auto max-w-4xl">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="text-4xl font-bold mb-4 main-title">线上留言</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">写下您的参观感受或对革命先辈的敬意，我们将为您保存这份珍贵的记忆</p>
+            </div>
+            
+            <div class="message-form p-8 fade-in-up" style="animation-delay: 0.2s;">
+                <form id="message-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2" for="name">姓名 *</label>
+                            <input type="text" id="name" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all duration-300 outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2" for="category">身份类别 *</label>
+                            <select id="category" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all duration-300 outline-none">
+                                <option value="">请选择身份</option>
+                                <option value="student">学生</option>
+                                <option value="teacher">教师</option>
+                                <option value="researcher">研究者</option>
+                                <option value="tourist">游客</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2" for="email">电子邮箱</label>
+                        <input type="email" id="email" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all duration-300 outline-none">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2" for="message">留言内容 *</label>
+                        <textarea id="message" rows="5" required 
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all duration-300 outline-none"
+                                  placeholder="请写下您的参观感受、对《梅岭三章》的理解或对革命先辈的敬意..."></textarea>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <div class="flex items-center mb-4">
+                            <input type="checkbox" id="privacy" required class="mr-3 w-5 h-5 text-red-600">
+                            <label for="privacy" class="text-gray-700">我同意隐私政策，理解留言内容可能被用于主题园展示</label>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input type="checkbox" id="public" class="mr-3 w-5 h-5 text-red-600">
+                            <label for="public" class="text-gray-700">我希望留言公开显示在主题园留言墙上</label>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="submit-btn px-12 py-4 rounded-lg font-bold text-lg">
+                            <i class="fas fa-paper-plane mr-3"></i>寄出一封捷报
+                        </button>
+                        <p class="text-gray-600 mt-4 text-sm">点击提交，您的留言将像捷报一样送达主题园</p>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="mt-12 fade-in-up" style="animation-delay: 0.4s;">
+                <h3 class="text-2xl font-bold text-center mb-8 text-red-800">留言展示</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="poem-card p-6 rounded-xl">
+                        <div class="flex items-start mb-4">
+                            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
+                                <i class="fas fa-user-graduate text-red-700 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">张同学</h4>
+                                <p class="text-gray-600 text-sm">学生 | 2023年10月参观</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 italic">"参观梅岭三章主题园，让我深刻理解了'创业艰难百战多'的含义。作为新时代青年，我们要继承革命先辈的精神，为建设美好中国而努力。"</p>
+                    </div>
+                    
+                    <div class="poem-card p-6 rounded-xl">
+                        <div class="flex items-start mb-4">
+                            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
+                                <i class="fas fa-chalkboard-teacher text-red-700 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">李老师</h4>
+                                <p class="text-gray-600 text-sm">教师 | 2023年8月参观</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 italic">"带着学生来到这里进行红色研学，看到陈毅元帅的手稿，听到《梅岭三章》的朗诵，孩子们都深受感动。这是一次生动的爱国主义教育课。"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 页脚 -->
+    <footer class="py-12 px-4 bg-gradient-to-r from-red-900 to-red-800 text-white">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-8 md:mb-0">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fas fa-mountain text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">梅岭三章主题园</h3>
+                    </div>
+                    <p class="text-white/80">地址：江西省赣州市大余县南安镇建设村</p>
+                    <p class="text-white/80">开放时间：周二至周日 9:00-17:00（16:30停止入馆）</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+                        <i class="fab fa-weixin"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+                        <i class="fas fa-phone-alt"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-white/20 text-center text-white/60">
+                <p>© 2023 梅岭三章主题园线上导览网站 | 纪念陈毅元帅暨《梅岭三章》创作87周年</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 成功提交提示 -->
+    <div id="success-message" class="fixed top-6 right-6 bg-gradient-to-r from-green-600 to-green-500 text-white px-6 py-4 rounded-lg shadow-xl z-50 transform translate-x-full transition-transform duration-500">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-2xl mr-3"></i>
+            <div>
+                <h4 class="font-bold">留言已成功提交！</h4>
+                <p class="text-sm">感谢您的留言，我们将妥善保存这份珍贵的记忆。</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片轮换脚本 -->
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航交互
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // 移除所有active类
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    // 添加当前active类
+                    this.classList.add('active');
+                    
+                    // 滚动到对应区域
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        e.preventDefault();
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 滚动指示器交互
+            const scrollDots = document.querySelectorAll('.scroll-dot');
+            const sections = document.querySelectorAll('section[id]');
+            
+            // 更新滚动指示器
+            function updateScrollIndicator() {
+                let currentSection = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= sectionTop - 150 && pageYOffset < sectionTop + sectionHeight - 150) {
+                        currentSection = section.getAttribute('id');
+                    }
+                });
+                
+                scrollDots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (dot.getAttribute('data-section') === currentSection) {
+                        dot.classList.add('active');
+                    }
+                });
+                
+                // 同时更新导航链接
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${currentSection}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            // 滚动指示器点击事件
+            scrollDots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    const targetElement = document.getElementById(targetSection);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 监听滚动事件
+            window.addEventListener('scroll', updateScrollIndicator);
+            
+            // 图片轮换功能
+            const heroImage = document.getElementById('hero-image');
+            const imageUrls = [
+                'https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/f3c89e570a0467b4062db6ac777aab5b',
+                '/storage/data/84aadbb7-01c9-4514-ab40-c4f4e00787f9/image_match/梅山魂广场雕塑群与红旗背景_1.jpg',
+                'https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/0d460a71d127558c5fd17b7821387f32',
+                'https://agent.qianwen.com/mos/d56fdcaf44834ab69d782da7835910eb/33d57b867740a4037cba6d63ce4610d8'
+            ];
+            
+            let currentImageIndex = 0;
+            
+            // 每10秒自动切换图片
+            setInterval(() => {
+                currentImageIndex = (currentImageIndex + 1) % imageUrls.length;
+                heroImage.style.opacity = 0;
+                
+                setTimeout(() => {
+                    heroImage.src = imageUrls[currentImageIndex];
+                    heroImage.style.opacity = 1;
+                }, 500);
+            }, 10000);
+            
+            // 语音朗诵功能
+            const playAllBtn = document.getElementById('play-all-btn');
+            const playSegmentBtns = document.querySelectorAll('.play-segment-btn');
+            let isPlaying = false;
+            
+            // 模拟语音播放
+            function playAudioSegment(index) {
+                const segments = [
+                    "1936年冬，陈毅在南方三年游击战争期间，因叛徒出卖被国民党军队围困于梅岭山中二十余日。伤病交加、濒临绝境之际，他写下三首绝笔诗，藏于衣底，表达视死如归的革命精神。",
+                    "断头今日意如何？创业艰难百战多。此去泉台招旧部，旌旗十万斩阎罗。",
+                    "南国烽烟正十年，此头须向国门悬。后死诸君多努力，捷报飞来当纸钱。",
+                    "投身革命即为家，血雨腥风应有涯。取义成仁今日事，人间遍种自由花。"
+                ];
+                
+                if (index >= 0 && index < segments.length) {
+                    // 在实际应用中，这里会调用Web Speech API进行语音合成
+                    // 这里我们模拟语音播放效果
+                    console.log(`播放第${index + 1}段: ${segments[index]}`);
+                    
+                    // 更新播放按钮状态
+                    playSegmentBtns.forEach(btn => {
+                        btn.innerHTML = '<i class="fas fa-play mr-2"></i>播放';
+                        btn.classList.remove('playing');
+                    });
+                    
+                    playSegmentBtns[index].innerHTML = '<i class="fas fa-pause mr-2"></i>播放中';
+                    playSegmentBtns[index].classList.add('playing');
+                    
+                    // 如果是播放全部，则连续播放
+                    if (index === 0 && playAllBtn.classList.contains('playing')) {
+                        setTimeout(() => {
+                            if (playAllBtn.classList.contains('playing')) {
+                                playAudioSegment(1);
+                            }
+                        }, 3000);
+                    } else if (index === 1 && playAllBtn.classList.contains('playing')) {
+                        setTimeout(() => {
+                            if (playAllBtn.classList.contains('playing')) {
+                                playAudioSegment(2);
+                            }
+                        }, 3000);
+                    } else if (index === 2 && playAllBtn.classList.contains('playing')) {
+                        setTimeout(() => {
+                            if (playAllBtn.classList.contains('playing')) {
+                                playAudioSegment(3);
+                                setTimeout(() => {
+                                    playAllBtn.classList.remove('playing');
+                                    playAllBtn.innerHTML = '<i class="fas fa-play mr-3"></i><span>播放全部</span>';
+                                    playSegmentBtns[3].innerHTML = '<i class="fas fa-play mr-2"></i>播放';
+                                    playSegmentBtns[3].classList.remove('playing');
+                                }, 3000);
+                            }
+                        }, 3000);
+                    }
+                }
+            }
+            
+            // 播放全部按钮事件
+            playAllBtn.addEventListener('click', function() {
+                if (this.classList.contains('playing')) {
+                    // 停止播放
+                    this.classList.remove('playing');
+                    this.innerHTML = '<i class="fas fa-play mr-3"></i><span>播放全部</span>';
+                    playSegmentBtns.forEach(btn => {
+                        btn.innerHTML = '<i class="fas fa-play mr-2"></i>播放';
+                        btn.classList.remove('playing');
+                    });
+                } else {
+                    // 开始播放全部
+                    this.classList.add('playing');
+                    this.innerHTML = '<i class="fas fa-pause mr-3"></i><span>停止播放</span>';
+                    playAudioSegment(0);
+                }
+            });
+            
+            // 分段播放按钮事件
+            playSegmentBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    
+                    // 如果正在播放全部，先停止
+                    if (playAllBtn.classList.contains('playing')) {
+                        playAllBtn.classList.remove('playing');
+                        playAllBtn.innerHTML = '<i class="fas fa-play mr-3"></i><span>播放全部</span>';
+                    }
+                    
+                    // 如果当前正在播放这段，停止播放
+                    if (this.classList.contains('playing')) {
+                        this.classList.remove('playing');
+                        this.innerHTML = '<i class="fas fa-play mr-2"></i>播放';
+                    } else {
+                        // 否则播放这段
+                        playSegmentBtns.forEach(b => {
+                            b.innerHTML = '<i class="fas fa-play mr-2"></i>播放';
+                            b.classList.remove('playing');
+                        });
+                        playAudioSegment(index);
+                    }
+                });
+            });
+            
+            // 留言表单提交
+            const messageForm = document.getElementById('message-form');
+            const successMessage = document.getElementById('success-message');
+            
+            messageForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const name = document.getElementById('name').value;
+                const category = document.getElementById('category').value;
+                const message = document.getElementById('message').value;
+                
+                // 在实际应用中，这里会将数据发送到服务器
+                // 这里我们模拟提交成功
+                console.log('留言提交:', { name, category, message });
+                
+                // 显示成功消息
+                successMessage.classList.remove('translate-x-full');
+                
+                // 3秒后隐藏成功消息
+                setTimeout(() => {
+                    successMessage.classList.add('translate-x-full');
+                }, 3000);
+                
+                // 重置表单
+                messageForm.reset();
+            });
+            
+            // 初始化滚动指示器
+            updateScrollIndicator();
+            
+            // 为所有fade-in-up元素添加动画延迟
+            const fadeElements = document.querySelectorAll('.fade-in-up');
+            fadeElements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>
